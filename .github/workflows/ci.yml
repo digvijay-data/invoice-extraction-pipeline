@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+        env:
+          INVOICEFLOW_DISABLE_LLM: "1"
+
+  accuracy-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Tesseract
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - run: pip install -r requirements.txt
+      - name: Generate a fresh corpus and score it
+        env:
+          INVOICEFLOW_DISABLE_LLM: "1"
+        run: |
+          python data/generate.py --out data/corpus --seed 7
+          python eval/evaluate.py --corpus data/corpus --json eval_ci.json --fail-under-fields 98 --fail-under-recall 0.95
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t invoiceflow .
+      - name: Smoke test the API
+        run: |
+          docker run -d -p 8000:8000 --name api invoiceflow
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs -F "files=@data/samples/dev-inv-001.pdf" localhost:8000/extract | python -c "import json,sys; d=json.load(sys.stdin); assert d['documents'][0]['doc_type']=='invoice'; print(d['status'])"

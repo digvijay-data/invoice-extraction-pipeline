@@ -1,0 +1,250 @@
+{
+  "documents": 115,
+  "seconds": 135.06,
+  "llm_calls": 0,
+  "groups": {
+    "all": {
+      "doc_type": {
+        "pct": 100.0,
+        "n": 115
+      },
+      "fields": {
+        "pct": 99.9,
+        "n": 1342
+      },
+      "line_items": {
+        "pct": 99.7,
+        "n": 339
+      }
+    },
+    "kind:email": {
+      "doc_type": {
+        "pct": 100.0,
+        "n": 10
+      },
+      "fields": {
+        "pct": 100.0,
+        "n": 140
+      },
+      "line_items": {
+        "pct": 100.0,
+        "n": 36
+      }
+    },
+    "kind:image": {
+      "doc_type": {
+        "pct": 100.0,
+        "n": 32
+      },
+      "fields": {
+        "pct": 100.0,
+        "n": 288
+      },
+      "line_items": {
+        "pct": 98.4,
+        "n": 63
+      }
+    },
+    "kind:pdf-scan": {
+      "doc_type": {
+        "pct": 100.0,
+        "n": 21
+      },
+      "fields": {
+        "pct": 99.7,
+        "n": 294
+      },
+      "line_items": {
+        "pct": 100.0,
+        "n": 66
+      }
+    },
+    "kind:pdf-text": {
+      "doc_type": {
+        "pct": 100.0,
+        "n": 52
+      },
+      "fields": {
+        "pct": 100.0,
+        "n": 620
+      },
+      "line_items": {
+        "pct": 100.0,
+        "n": 174
+      }
+    },
+    "split:dev": {
+      "doc_type": {
+        "pct": 100.0,
+        "n": 71
+      },
+      "fields": {
+        "pct": 99.9,
+        "n": 822
+      },
+      "line_items": {
+        "pct": 99.5,
+        "n": 211
+      }
+    },
+    "split:heldout": {
+      "doc_type": {
+        "pct": 100.0,
+        "n": 44
+      },
+      "fields": {
+        "pct": 100.0,
+        "n": 520
+      },
+      "line_items": {
+        "pct": 100.0,
+        "n": 128
+      }
+    }
+  },
+  "fields": {
+    "cancelled_cheque.account_holder": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "cancelled_cheque.account_no": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "cancelled_cheque.bank_name": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "cancelled_cheque.ifsc": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "invoice.buyer.gstin": {
+      "pct": 98.9,
+      "n": 87
+    },
+    "invoice.buyer.name": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.cgst": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.grand_total": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.igst": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.invoice_date": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.invoice_no": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.place_of_supply": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.po_number": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.round_off": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.sgst": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.supplier.gstin": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.supplier.name": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "invoice.taxable_total": {
+      "pct": 100.0,
+      "n": 87
+    },
+    "pan_card.date_of_birth": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "pan_card.father_name": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "pan_card.name": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "pan_card.pan": {
+      "pct": 100.0,
+      "n": 8
+    },
+    "purchase_order.po_date": {
+      "pct": 100.0,
+      "n": 12
+    },
+    "purchase_order.po_number": {
+      "pct": 100.0,
+      "n": 12
+    },
+    "purchase_order.taxable_total": {
+      "pct": 100.0,
+      "n": 12
+    },
+    "purchase_order.vendor.gstin": {
+      "pct": 100.0,
+      "n": 12
+    },
+    "purchase_order.vendor.name": {
+      "pct": 100.0,
+      "n": 12
+    }
+  },
+  "anomalies": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 36,
+    "fp": 0,
+    "fn": 0,
+    "per_type": {
+      "bad_gstin_checksum": "4/4",
+      "duplicate": "3/3",
+      "future_date": "3/3",
+      "invalid_gst_slab": "5/5",
+      "line_math_error": "3/3",
+      "po_price_variance": "4/4",
+      "tax_type_mismatch": "5/5",
+      "total_mismatch": "4/4",
+      "words_mismatch": "5/5"
+    }
+  },
+  "straight_through_clean_invoices": {
+    "pct": 98.0,
+    "n": 51
+  },
+  "status": {
+    "needs_review": 42,
+    "auto_approved": 70,
+    "rejected": 3
+  },
+  "misses": [
+    [
+      "dev-inv-004",
+      "buyer.gstin",
+      "O8SAAKCR2093E1Z8",
+      "09AAKCR2093E1Z8"
+    ]
+  ]
+}

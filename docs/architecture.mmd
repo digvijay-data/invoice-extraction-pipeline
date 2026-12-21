@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph IN["Inputs"]
+        A1["Digital PDF"]
+        A2["Scanned PDF"]
+        A3["Phone photo / JPG"]
+        A4["Email .eml<br/>(attachments)"]
+    end
+    subgraph ING["1 · Ingest"]
+        B1["Text layer<br/>pdfplumber"]
+        B2["Clean-up + deskew<br/>Tesseract OCR"]
+    end
+    subgraph EXT["2 · Classify + extract"]
+        C1["Doc-type classifier<br/>invoice · PO · PAN · cheque"]
+        C2["Rule extractor<br/>label synonyms, table columns,<br/>GSTIN OCR repair"]
+        C3{"Clean?"}
+        C4["Claude vision<br/>JSON-schema output"]
+    end
+    subgraph VAL["3 · Validate + match"]
+        D1["GST rules<br/>GSTIN checksum, Rule 46,<br/>IGST vs CGST+SGST, GST 2.0 slabs,<br/>line + total maths, words"]
+        D2["PO match<br/>rate / qty / item"]
+        D3["Duplicate check<br/>GSTIN + invoice no"]
+    end
+    subgraph OUT["4 · Route + export"]
+        E1["Auto-approved"]
+        E2["Review queue<br/>(Streamlit)"]
+        E3["Excel workbook"]
+        E4["TallyPrime XML"]
+        E5["ERP JSON / bills CSV"]
+    end
+    A1 --> B1
+    A2 --> B2
+    A3 --> B2
+    A4 --> B1 & B2
+    B1 --> C1
+    B2 --> C1
+    C1 --> C2 --> C3
+    C3 -- "yes" --> D1
+    C3 -- "missing fields,<br/>maths off, low OCR" --> C4 --> D1
+    D1 --> D2 --> D3
+    D3 -- "no errors" --> E1
+    D3 -- "errors" --> E2
+    E2 -- "approved" --> E1
+    E1 --> E3 & E4 & E5
+    API["FastAPI /extract<br/>n8n · Make · Zapier"] -.-> ING

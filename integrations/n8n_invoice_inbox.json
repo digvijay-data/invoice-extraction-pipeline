@@ -1,0 +1,107 @@
+{
+  "name": "InvoiceFlow - AP inbox to Tally",
+  "nodes": [
+    {
+      "parameters": {"mailbox": "INBOX", "postProcessAction": "read", "format": "resolved", "options": {"customEmailConfig": "[\"UNSEEN\", [\"SUBJECT\", \"invoice\"]]"}},
+      "name": "AP mailbox (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.INVOICEFLOW_URL }}/extract",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {"parameters": [{"parameterType": "formBinaryData", "name": "files", "inputDataFieldName": "attachment_0"}]},
+        "options": {"timeout": 120000}
+      },
+      "name": "Extract + validate (InvoiceFlow API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {"fieldToSplitOut": "documents", "options": {}},
+      "name": "One item per document",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {"conditions": {"string": [{"value1": "={{ $json.status }}", "value2": "auto_approved"}]}},
+      "name": "Auto-approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {"__rl": true, "mode": "id", "value": "={{ $env.AP_SHEET_ID }}"},
+        "sheetName": {"__rl": true, "mode": "name", "value": "Invoices"},
+        "columns": {"mappingMode": "defineBelow", "value": {
+          "Invoice No": "={{ $json.fields.invoice_no }}",
+          "Date": "={{ $json.fields.invoice_date }}",
+          "Supplier": "={{ $json.fields.supplier.name }}",
+          "GSTIN": "={{ $json.fields.supplier.gstin }}",
+          "Total": "={{ $json.fields.grand_total }}",
+          "Status": "={{ $json.status }}"}}
+      },
+      "name": "Log to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1140, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.INVOICEFLOW_URL }}/export/tally",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {"parameters": [{"parameterType": "formBinaryData", "name": "files", "inputDataFieldName": "attachment_0"}]}
+      },
+      "name": "Build Tally voucher XML",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TALLY_URL }}",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/xml",
+        "body": "={{ $json.data }}"
+      },
+      "name": "Post to TallyPrime (port 9000)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1600, 200]
+    },
+    {
+      "parameters": {
+        "channel": "#accounts-payable",
+        "text": "=Invoice needs review: {{ $json.source_file }}\n{{ $json.issues.map(i => '- ' + i.message).join('\\n') }}"
+      },
+      "name": "Ask a reviewer (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1140, 420]
+    }
+  ],
+  "connections": {
+    "AP mailbox (IMAP)": {"main": [[{"node": "Extract + validate (InvoiceFlow API)", "type": "main", "index": 0}]]},
+    "Extract + validate (InvoiceFlow API)": {"main": [[{"node": "One item per document", "type": "main", "index": 0}]]},
+    "One item per document": {"main": [[{"node": "Auto-approved?", "type": "main", "index": 0}]]},
+    "Auto-approved?": {"main": [
+      [{"node": "Log to Google Sheet", "type": "main", "index": 0}],
+      [{"node": "Ask a reviewer (Slack)", "type": "main", "index": 0}]
+    ]},
+    "Log to Google Sheet": {"main": [[{"node": "Build Tally voucher XML", "type": "main", "index": 0}]]},
+    "Build Tally voucher XML": {"main": [[{"node": "Post to TallyPrime (port 9000)", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

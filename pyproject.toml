@@ -1,0 +1,22 @@
+[project]
+name = "invoiceflow"
+version = "1.0.0"
+description = "Invoice, purchase-order and vendor-KYC data extraction for Indian businesses: OCR, rules + vision LLM, GST validation, Excel / Tally / ERP export"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E501", "B905", "UP042"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["invoiceflow", "api"]
